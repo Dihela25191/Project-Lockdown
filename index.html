@@ -12,7 +12,13 @@
 
     <main class="terminal">
 
-        <!-- LANDING SCREEN -->
+        <!-- GLOBAL COUNTDOWN -->
+        <div id="timerPanel" class="hidden">
+            <p class="system">TIME UNTIL SYSTEM FAILURE</p>
+            <h2 id="countdownTimer">05:00</h2>
+        </div>
+
+        <!-- INTRO -->
         <section id="introScreen" class="screen">
             <p class="system">SYSTEM STATUS: ONLINE</p>
             <h1>PROJECT: LOCKDOWN</h1>
@@ -21,25 +27,29 @@
             <div class="panel">
                 <p>SECURE SYSTEM TERMINAL</p>
                 <p>ACCESS LEVEL: RESTRICTED</p>
+                <p>TIME LIMIT: 5 MINUTES</p>
                 <button id="startButton">INITIATE MISSION</button>
+                <button id="viewLeaderboardButton">VIEW LEADERBOARD</button>
             </div>
 
             <p class="footer">UNAUTHORISED ACCESS PROHIBITED</p>
         </section>
 
-        <!-- MISSION SCREEN -->
+        <!-- MISSION -->
         <section id="missionScreen" class="screen hidden">
             <p class="system">MISSION INITIALISED</p>
             <h1>YOU HAVE BEEN CHOSEN</h1>
+
             <div class="panel">
                 <p>A mysterious system has been locked.</p>
                 <p>Three security puzzles protect its password.</p>
                 <p>Find the clues. Break the lockdown.</p>
+                <p>THE CLOCK IS TICKING.</p>
                 <button id="enterPuzzleButton">ENTER PUZZLE ROOM</button>
             </div>
         </section>
 
-        <!-- PUZZLE SCREEN -->
+        <!-- PUZZLES -->
         <section id="puzzleScreen" class="screen hidden">
             <p class="system">SECURITY SYSTEM: ACTIVE</p>
             <h1>PUZZLE ROOM</h1>
@@ -50,17 +60,16 @@
                 <h2 id="puzzleTitle">THE FIRST TEST</h2>
                 <p id="puzzleQuestion">Your first challenge will appear here.</p>
 
-                <input id="puzzleAnswer" type="text" placeholder="ENTER YOUR ANSWER"
+                <input id="puzzleAnswer" type="text"
+                    placeholder="ENTER YOUR ANSWER"
                     autocomplete="off">
 
                 <button id="submitPuzzleButton">SUBMIT ANSWER</button>
                 <p id="puzzleFeedback" aria-live="polite"></p>
             </div>
-
-            <p class="footer">THINK CAREFULLY. EVERY CLUE MATTERS.</p>
         </section>
 
-        <!-- PASSWORD SCREEN -->
+        <!-- PASSWORD -->
         <section id="passwordScreen" class="screen hidden">
             <p class="system">THREE SECURITY LAYERS BYPASSED</p>
             <h1>PASSWORD DISCOVERED</h1>
@@ -71,13 +80,15 @@
                 <p>Remember this password. You will need it.</p>
 
                 <input id="passwordInput" type="text"
-                    placeholder="ENTER PASSWORD" autocomplete="off">
+                    placeholder="ENTER PASSWORD"
+                    autocomplete="off">
+
                 <button id="unlockButton">UNLOCK SECRET GAME</button>
                 <p id="passwordFeedback" aria-live="polite"></p>
             </div>
         </section>
 
-        <!-- MEMORY GAME SCREEN -->
+        <!-- MEMORY GAME -->
         <section id="gameScreen" class="screen hidden">
             <p class="system">SECRET GAME: UNLOCKED</p>
             <h1>MEMORY PROTOCOL</h1>
@@ -87,6 +98,7 @@
                 <p>Memorise the words before they disappear.</p>
                 <h2 id="wordDisplay">READY?</h2>
                 <p id="gameMessage" aria-live="polite">Press start when you're ready.</p>
+
                 <button id="startGameButton">START CHALLENGE</button>
 
                 <div id="gameAnswerArea" class="hidden">
@@ -98,38 +110,94 @@
             </div>
         </section>
 
-        <!-- FINAL CLUE SCREEN -->
+        <!-- FINAL CLUE -->
         <section id="finalScreen" class="screen hidden">
             <p class="system">MEMORY PROTOCOL COMPLETE</p>
             <h1>FINAL SECURITY TEST</h1>
 
             <div class="panel">
                 <p>One final clue stands between you and the system.</p>
-                <p id="finalQuestion">The final clue will appear here.</p>
+                <p id="finalQuestion">What word describes taking control of a computer system?</p>
+
                 <input id="finalAnswer" type="text"
-                    placeholder="ENTER FINAL ANSWER" autocomplete="off">
+                    placeholder="ENTER FINAL ANSWER"
+                    autocomplete="off">
+
                 <button id="finalSubmitButton">VERIFY ANSWER</button>
                 <p id="finalFeedback" aria-live="polite"></p>
             </div>
         </section>
 
-        <!-- ENDING SCREEN -->
+        <!-- ENDING -->
         <section id="endingScreen" class="screen hidden">
             <p class="system">SYSTEM OVERRIDE IN PROGRESS</p>
             <h1 id="endingTitle">SYSTEM TAKEOVER</h1>
+
             <div class="panel">
                 <p id="endingMessage">BYPASSING SECURITY...</p>
+
                 <div id="takeoverProgress">
                     <div id="progressBar"></div>
                 </div>
+
                 <h2 id="victoryMessage" class="hidden">
                     CONGRATULATIONS, YOU HAVE BEAT THE GAME
                 </h2>
+
+                <!-- SCORE SUBMISSION -->
+                <div id="scoreSubmission" class="hidden">
+                    <h2>YOU MADE IT!</h2>
+                    <p>Your completion time:</p>
+                    <h2 id="completionTime">00:00</h2>
+                    <p>Enter your name to join the global leaderboard.</p>
+
+                    <input id="playerName" type="text"
+                        maxlength="20"
+                        placeholder="ENTER YOUR NAME"
+                        autocomplete="off">
+
+                    <button id="saveScoreButton">SUBMIT SCORE</button>
+                    <p id="leaderboardFeedback" aria-live="polite"></p>
+                </div>
+
+                <button id="endingLeaderboardButton" class="hidden">
+                    VIEW LEADERBOARD
+                </button>
+            </div>
+        </section>
+
+        <!-- FAILURE -->
+        <section id="failureScreen" class="screen hidden">
+            <p class="system">CRITICAL SYSTEM FAILURE</p>
+            <h1>ACCESS DENIED</h1>
+
+            <div class="panel">
+                <h2 id="failureMessage">TIME EXPIRED</h2>
+                <p>The system has locked you out.</p>
+                <p>All progress has been erased.</p>
+                <button id="restartButton">RESTART MISSION</button>
+            </div>
+        </section>
+
+        <!-- LEADERBOARD -->
+        <section id="leaderboardScreen" class="screen hidden">
+            <p class="system">PROJECT: LOCKDOWN RECORDS</p>
+            <h1>TOP OPERATIVES</h1>
+
+            <div class="panel">
+                <p>GLOBAL LEADERBOARD</p>
+                <div id="leaderboardList" aria-live="polite">
+                    LOADING SCORES...
+                </div>
+
+                <p id="leaderboardScreenFeedback" aria-live="polite"></p>
+                <button id="leaderboardBackButton">BACK</button>
             </div>
         </section>
 
     </main>
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="script.js"></script>
 </body>
 </html>
