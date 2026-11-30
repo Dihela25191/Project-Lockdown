@@ -10,6 +10,7 @@
 const SUPABASE_URL = "https://oelegtonlhlwpqaekzww.supabase.co";
 const SUPABASE_KEY = "sb_publishable_sZWq1GRBW1co2WOyEhAXLA_UwE-2s4O";
 
+
 let database = null;
 let databaseProblem = "";
 
@@ -17,12 +18,12 @@ if (!window.supabase) {
     databaseProblem = "SUPABASE LIBRARY DID NOT LOAD. CHECK YOUR INTERNET CONNECTION.";
 } else if (
     !SUPABASE_URL.startsWith("https://") ||
-    SUPABASE_URL === "https://oelegtonlhlwpqaekzww.supabase.co"
+    SUPABASE_URL === "PASTE_YOUR_PROJECT_URL_HERE"
 ) {
     databaseProblem = "PROJECT URL IS MISSING OR INCORRECT.";
 } else if (
     !SUPABASE_KEY ||
-    SUPABASE_KEY === "sb_publishable_sZWq1GRBW1co2WOyEhAXLA_UwE-2s4O"
+    SUPABASE_KEY === "PASTE_YOUR_PUBLISHABLE_KEY_HERE"
 ) {
     databaseProblem = "PUBLISHABLE KEY IS MISSING.";
 } else {
