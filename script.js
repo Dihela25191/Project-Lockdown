@@ -633,12 +633,25 @@ async function submitScore() {
 
         scoreSubmitted = true;
 
-        get("leaderboardFeedback").textContent =
-            "SCORE SUCCESSFULLY ADDED TO THE GLOBAL LEADERBOARD!";
+        
+get("leaderboardFeedback").textContent =
+    "SCORE SAVED. SYSTEM RESET INITIATED...";
 
-        button.textContent = "SCORE SUBMITTED";
+button.textContent = "SCORE SUBMITTED";
 
-        await loadLeaderboard("leaderboardList");
+await loadLeaderboard("leaderboardList");
+
+// GLITCH OUT AND RETURN TO THE START
+await wait(1200);
+
+document.body.classList.add("glitch-return");
+
+await wait(1800);
+
+document.body.classList.remove("glitch-return");
+
+resetGame();
+
 
     } catch (error) {
         console.error("Score submission error:", error);
