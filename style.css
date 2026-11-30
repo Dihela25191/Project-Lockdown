@@ -1,3 +1,4 @@
+
 * {
     margin: 0;
     padding: 0;
@@ -7,13 +8,15 @@
 :root {
     --green: #00ff66;
     --dark-green: #087d3a;
-    --background: #030705;
-    --panel: rgba(0, 20, 10, 0.9);
+    --red: #ff3030;
+    --background: #020604;
+    --panel: rgba(0, 15, 7, 0.92);
 }
 
 body {
     min-height: 100vh;
-    background: var(--background);
+    background:
+        radial-gradient(ellipse at center, #092014 0%, #020604 65%, #000 100%);
     color: var(--green);
     font-family: "Courier New", monospace;
     display: flex;
@@ -21,6 +24,47 @@ body {
     align-items: center;
     padding: 25px;
     overflow-x: hidden;
+}
+
+/* GLITCHED BACKGROUND */
+
+body::before,
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+}
+
+body::before {
+    opacity: 0.25;
+    background:
+        repeating-linear-gradient(
+            0deg,
+            transparent 0px,
+            transparent 3px,
+            rgba(0, 255, 80, 0.13) 4px,
+            transparent 5px
+        ),
+        repeating-linear-gradient(
+            90deg,
+            transparent 0px,
+            transparent 80px,
+            rgba(0, 255, 80, 0.05) 81px,
+            transparent 83px
+        );
+    animation: backgroundFlicker 0.15s infinite;
+}
+
+body::after {
+    opacity: 0;
+    background: linear-gradient(
+        transparent 40%,
+        rgba(0, 255, 80, 0.2) 42%,
+        transparent 45%
+    );
+    animation: glitchSweep 5s infinite;
 }
 
 .scanlines {
@@ -35,6 +79,32 @@ body {
     );
 }
 
+@keyframes backgroundFlicker {
+    0%, 100% { opacity: 0.18; }
+    50% { opacity: 0.3; }
+}
+
+@keyframes glitchSweep {
+    0%, 88%, 100% {
+        opacity: 0;
+        transform: translateY(-100%);
+    }
+    90% {
+        opacity: 0.8;
+        transform: translateY(20%);
+    }
+    92% {
+        opacity: 0.3;
+        transform: translateY(60%);
+    }
+    94% {
+        opacity: 0;
+        transform: translateY(100%);
+    }
+}
+
+/* MAIN LAYOUT */
+
 .terminal {
     width: 100%;
     max-width: 900px;
@@ -48,7 +118,9 @@ body {
     padding: 45px 35px;
     border: 1px solid var(--dark-green);
     background: var(--panel);
-    box-shadow: 0 0 35px rgba(0, 255, 80, 0.12);
+    box-shadow:
+        0 0 35px rgba(0, 255, 80, 0.12),
+        inset 0 0 30px rgba(0, 255, 80, 0.035);
     animation: appear 0.5s ease;
 }
 
@@ -60,7 +132,8 @@ body {
     color: var(--green);
     font-size: 13px;
     letter-spacing: 4px;
-    margin-bottom: 35px;
+    margin-bottom: 30px;
+    text-shadow: 0 0 10px var(--green);
 }
 
 h1 {
@@ -78,21 +151,33 @@ h2 {
 
 .subtitle {
     color: #91b99d;
-    margin-bottom: 45px;
+    margin-bottom: 35px;
     line-height: 1.7;
 }
+
+/* PANELS */
 
 .panel {
     border: 1px solid #176c3b;
     padding: 35px 20px;
     line-height: 2;
-    background: rgba(0, 10, 5, 0.65);
+    background: rgba(0, 10, 5, 0.8);
+    box-shadow: 0 0 15px rgba(0, 255, 80, 0.06);
 }
 
 .panel p {
     margin: 10px 0;
     color: #b1d8bc;
 }
+
+.footer {
+    margin-top: 35px;
+    font-size: 11px;
+    color: #477458;
+    letter-spacing: 2px;
+}
+
+/* BUTTONS */
 
 button {
     display: inline-block;
@@ -120,6 +205,8 @@ input:focus-visible {
     outline-offset: 4px;
 }
 
+/* INPUTS */
+
 input {
     display: block;
     width: 100%;
@@ -132,12 +219,12 @@ input {
     font-family: inherit;
     font-size: 16px;
     text-align: center;
-    outline: none;
 }
 
 input:focus {
     border-color: var(--green);
     box-shadow: 0 0 12px rgba(0, 255, 80, 0.2);
+    outline: none;
 }
 
 input::placeholder {
@@ -145,28 +232,62 @@ input::placeholder {
     letter-spacing: 1px;
 }
 
+/* COUNTDOWN TIMER */
+
+#timerPanel {
+    text-align: center;
+    margin-bottom: 18px;
+    padding: 12px;
+    border: 1px solid var(--dark-green);
+    background: rgba(0, 15, 7, 0.92);
+}
+
+#timerPanel .system {
+    margin-bottom: 4px;
+}
+
+#countdownTimer {
+    color: var(--green);
+    font-size: 38px;
+    margin: 0;
+    text-shadow: 0 0 18px var(--green);
+    font-variant-numeric: tabular-nums;
+}
+
+#timerPanel.warning #countdownTimer {
+    color: var(--red);
+    text-shadow: 0 0 18px var(--red);
+    animation: warningFlash 0.7s infinite;
+}
+
+#timerPanel.warning {
+    border-color: var(--red);
+}
+
+/* FEEDBACK */
+
 #puzzleFeedback,
 #passwordFeedback,
 #gameMessage,
-#finalFeedback {
+#finalFeedback,
+#leaderboardFeedback,
+#leaderboardScreenFeedback {
     min-height: 28px;
     color: var(--green);
     margin-top: 15px;
 }
 
-.footer {
-    margin-top: 35px;
-    font-size: 11px;
-    color: #477458;
-    letter-spacing: 2px;
-}
+/* MEMORY GAME */
 
 #wordDisplay {
     min-height: 60px;
     color: white;
     text-shadow: 0 0 15px var(--green);
     letter-spacing: 3px;
+    overflow-wrap: anywhere;
 }
+
+/* CINEMATIC ENDING */
 
 #takeoverProgress {
     width: 100%;
@@ -182,12 +303,56 @@ input::placeholder {
     height: 100%;
     background: var(--green);
     box-shadow: 0 0 12px var(--green);
+    transition: width 0.15s linear;
 }
 
 #victoryMessage {
     line-height: 1.5;
     text-shadow: 0 0 20px var(--green);
 }
+
+#scoreSubmission {
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 1px solid var(--dark-green);
+}
+
+/* LEADERBOARD */
+
+#leaderboardList {
+    margin: 20px auto;
+    max-width: 600px;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.leaderboard-entry {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px;
+    border-bottom: 1px solid #176c3b;
+    color: #b1d8bc;
+}
+
+.leaderboard-entry:first-child {
+    color: var(--green);
+}
+
+/* FAILURE */
+
+#failureScreen {
+    border-color: var(--red);
+    box-shadow: 0 0 35px rgba(255, 0, 0, 0.2);
+}
+
+#failureScreen h1,
+#failureScreen .system {
+    color: var(--red);
+    text-shadow: 0 0 15px var(--red);
+}
+
+/* ANIMATIONS */
 
 @keyframes appear {
     from {
@@ -199,6 +364,20 @@ input::placeholder {
         transform: translateY(0);
     }
 }
+
+@keyframes warningFlash {
+    50% { opacity: 0.45; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body::before,
+    body::after,
+    #timerPanel.warning #countdownTimer {
+        animation: none;
+    }
+}
+
+/* MOBILE */
 
 @media (max-width: 600px) {
     body {
@@ -226,78 +405,8 @@ input::placeholder {
         width: 100%;
         margin: 12px 0;
     }
-}
 
-/* GLITCHED BACKGROUND EFFECT */
-
-body::before,
-body::after {
-    content: "";
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 0;
-}
-
-body::before {
-    opacity: 0.22;
-    background:
-        repeating-linear-gradient(
-            0deg,
-            transparent 0px,
-            transparent 3px,
-            rgba(0, 255, 80, 0.12) 4px,
-            transparent 5px
-        ),
-        repeating-linear-gradient(
-            90deg,
-            transparent 0px,
-            transparent 80px,
-            rgba(0, 255, 80, 0.035) 81px,
-            transparent 83px
-        );
-    animation: backgroundFlicker 0.15s infinite;
-}
-
-body::after {
-    opacity: 0;
-    background:
-        linear-gradient(
-            transparent 40%,
-            rgba(0, 255, 80, 0.18) 41%,
-            transparent 43%
-        );
-    animation: glitchSweep 5s infinite;
-}
-
-@keyframes backgroundFlicker {
-    0%, 100% { opacity: 0.18; }
-    50% { opacity: 0.28; }
-}
-
-@keyframes glitchSweep {
-    0%, 88%, 100% {
-        opacity: 0;
-        transform: translateY(-100%);
-    }
-    90% {
-        opacity: 0.8;
-        transform: translateY(20%);
-    }
-    92% {
-        opacity: 0.3;
-        transform: translateY(60%);
-    }
-    94% {
-        opacity: 0;
-        transform: translateY(100%);
+    .leaderboard-entry {
+        font-size: 13px;
     }
 }
-
-@media (prefers-reduced-motion: reduce) {
-    body::before,
-    body::after {
-        animation: none;
-    }
-}
-
