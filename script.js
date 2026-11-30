@@ -1,119 +1,33 @@
+
 // ==========================================
 // PROJECT: LOCKDOWN
-// Complete game system
+// COMPLETE GAME SCRIPT
 // ==========================================
 
-const screens = [
-    "introScreen",
-    "missionScreen",
-    "puzzleScreen",
-    "passwordScreen",
-    "gameScreen",
-    "finalScreen",
-    "endingScreen"
-];
+// 1. SUPABASE CONNECTION
+// Replace these two values with your own details.
 
-let currentPuzzle = 0;
-let currentLevel = 0;
-let memoryRunning = false;
-let gameFailed = false;
+const SUPABASE_URL = "https://oelegtonlhlwpqaekzww.supabase.co";
+const SUPABASE_KEY = "sb_publishable_sZWq1GRBW1co2WOyEhAXLA_UwE-2s4O";
 
-// ------------------------------------------
-// SCREEN MANAGEMENT
-// ------------------------------------------
+let database = null;
 
-function showScreen(screenId) {
-    screens.forEach(id => {
-        document.getElementById(id).classList.add("hidden");
-    });
-
-    document.getElementById(screenId).classList.remove("hidden");
+if (
+    window.supabase &&
+    SUPABASE_URL.startsWith("https://") &&
+    SUPABASE_KEY !== "sb_publishable_sZWq1GRBW1co2WOyEhAXLA_UwE-2s4O"
+) {
+    database = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_KEY
+    );
 }
 
-function normalise(text) {
-    return text.trim().toLowerCase().replace(/\s+/g, " ");
-}
+// ==========================================
+// GAME SETTINGS
+// ==========================================
 
-function wait(ms) {
-    return new Promise(resolve => setTimeout(resolve, ms));
-}
-
-// ------------------------------------------
-// RESTART SYSTEM
-// Any mistake resets the entire mission.
-// ------------------------------------------
-
-function failMission(message) {
-    if (gameFailed) return;
-
-    gameFailed = true;
-
-    const feedback = document.getElementById(message.element);
-    feedback.textContent = message.text;
-
-    setTimeout(() => {
-        resetGame();
-    }, 1800);
-}
-
-function resetGame() {
-    currentPuzzle = 0;
-    currentLevel = 0;
-    memoryRunning = false;
-    gameFailed = false;
-
-    // Clear all answers and feedback
-    document.getElementById("puzzleAnswer").value = "";
-    document.getElementById("passwordInput").value = "";
-    document.getElementById("memoryAnswer").value = "";
-    document.getElementById("finalAnswer").value = "";
-
-    document.getElementById("puzzleFeedback").textContent = "";
-    document.getElementById("passwordFeedback").textContent = "";
-    document.getElementById("gameMessage").textContent =
-        "Press start when you're ready.";
-    document.getElementById("finalFeedback").textContent = "";
-
-    document.getElementById("gameAnswerArea").classList.add("hidden");
-
-    document.getElementById("startGameButton").disabled = false;
-    document.getElementById("startGameButton").textContent =
-        "START CHALLENGE";
-
-    document.getElementById("wordDisplay").textContent = "READY?";
-    document.getElementById("gameLevel").textContent = "LEVEL 1";
-
-    document.getElementById("revealedPassword").textContent = "????????";
-
-    document.getElementById("endingTitle").textContent = "SYSTEM TAKEOVER";
-    document.getElementById("endingMessage").textContent =
-        "BYPASSING SECURITY...";
-    document.getElementById("victoryMessage").classList.add("hidden");
-    document.getElementById("progressBar").style.width = "0%";
-
-    showScreen("introScreen");
-}
-
-// ------------------------------------------
-// MISSION INTRODUCTION
-// ------------------------------------------
-
-document.getElementById("startButton").addEventListener("click", () => {
-    if (gameFailed) return;
-    showScreen("missionScreen");
-});
-
-document.getElementById("enterPuzzleButton").addEventListener("click", () => {
-    if (gameFailed) return;
-
-    currentPuzzle = 0;
-    displayPuzzle();
-    showScreen("puzzleScreen");
-});
-
-// ------------------------------------------
-// THREE SECURITY PUZZLES
-// ------------------------------------------
+const GAME_TIME = 300;
 
 const puzzles = [
     {
@@ -133,307 +47,623 @@ const puzzles = [
     }
 ];
 
-function displayPuzzle() {
-    const puzzle = puzzles[currentPuzzle];
-
-    document.getElementById("puzzleProgress").textContent =
-        `PUZZLE ${currentPuzzle + 1} OF 3`;
-
-    document.getElementById("puzzleTitle").textContent = puzzle.title;
-    document.getElementById("puzzleQuestion").textContent = puzzle.question;
-    document.getElementById("puzzleAnswer").value = "";
-    document.getElementById("puzzleFeedback").textContent = "";
-}
-
-document.getElementById("submitPuzzleButton").addEventListener("click", () => {
-    if (gameFailed) return;
-
-    const answer = normalise(
-        document.getElementById("puzzleAnswer").value
-    );
-
-    if (answer === puzzles[currentPuzzle].answer) {
-        document.getElementById("puzzleFeedback").textContent =
-            "ACCESS GRANTED. NEXT SECURITY LAYER LOADING...";
-
-        currentPuzzle++;
-
-        if (currentPuzzle === puzzles.length) {
-            setTimeout(() => {
-                if (gameFailed) return;
-
-                document.getElementById("revealedPassword").textContent =
-                    "OVERRIDE";
-
-                showScreen("passwordScreen");
-            }, 900);
-        } else {
-            setTimeout(() => {
-                if (!gameFailed) displayPuzzle();
-            }, 900);
-        }
-    } else {
-        failMission({
-            element: "puzzleFeedback",
-            text: "ACCESS DENIED. MISSION FAILED. RESTARTING..."
-        });
-    }
-});
-
-document.getElementById("puzzleAnswer").addEventListener("keydown", event => {
-    if (event.key === "Enter") {
-        document.getElementById("submitPuzzleButton").click();
-    }
-});
-
-// ------------------------------------------
-// PASSWORD SECURITY
-// ------------------------------------------
-
-document.getElementById("unlockButton").addEventListener("click", () => {
-    if (gameFailed) return;
-
-    const answer = normalise(
-        document.getElementById("passwordInput").value
-    );
-
-    if (answer === "override") {
-        document.getElementById("passwordFeedback").textContent =
-            "PASSWORD ACCEPTED. SECRET GAME UNLOCKED.";
-
-        setTimeout(() => {
-            if (gameFailed) return;
-            showScreen("gameScreen");
-        }, 900);
-    } else {
-        failMission({
-            element: "passwordFeedback",
-            text: "INCORRECT PASSWORD. MISSION FAILED. RESTARTING..."
-        });
-    }
-});
-
-document.getElementById("passwordInput").addEventListener("keydown", event => {
-    if (event.key === "Enter") {
-        document.getElementById("unlockButton").click();
-    }
-});
-
-// ------------------------------------------
-// SECRET MEMORY GAME
-// Each level gets faster.
-// ------------------------------------------
-
 const memoryLevels = [
     {
         words: ["ORBIT", "SHADOW", "CIPHER"],
-        delay: 1050
+        delay: 1000
     },
     {
         words: ["VECTOR", "PHANTOM", "SIGNAL", "MATRIX"],
-        delay: 700
+        delay: 750
     },
     {
         words: ["QUANTUM", "FRACTURE", "NEBULA", "ENCRYPT", "OVERRIDE"],
-        delay: 500
+        delay: 600
     }
 ];
 
-async function startMemoryLevel() {
-    if (memoryRunning || gameFailed) return;
+const FINAL_ANSWER = "takeover";
+const GAME_PASSWORD = "override";
 
-    memoryRunning = true;
+// ==========================================
+// GAME STATE
+// ==========================================
 
-    const startButton = document.getElementById("startGameButton");
-    const wordDisplay = document.getElementById("wordDisplay");
-    const message = document.getElementById("gameMessage");
-    const answerArea = document.getElementById("gameAnswerArea");
+let currentPuzzle = 0;
+let currentLevel = 0;
 
-    startButton.disabled = true;
-    answerArea.classList.add("hidden");
+let timeRemaining = GAME_TIME;
+let timerInterval = null;
+let missionStarted = false;
+let gameFailed = false;
+let gameWon = false;
+let memoryRunning = false;
+let scoreSubmitted = false;
+
+// ==========================================
+// ELEMENT SHORTCUT
+// ==========================================
+
+const get = id => document.getElementById(id);
+
+function showScreen(screenId) {
+    document.querySelectorAll(".screen").forEach(screen => {
+        screen.classList.add("hidden");
+    });
+
+    get(screenId).classList.remove("hidden");
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+}
+
+function normalise(value) {
+    return value.trim().toLowerCase();
+}
+
+function wait(milliseconds) {
+    return new Promise(resolve => {
+        setTimeout(resolve, milliseconds);
+    });
+}
+
+// ==========================================
+// TIMER
+// ==========================================
+
+function formatTime(seconds) {
+    const minutes = Math.floor(seconds / 60);
+    const remainingSeconds = seconds % 60;
+
+    return (
+        String(minutes).padStart(2, "0") +
+        ":" +
+        String(remainingSeconds).padStart(2, "0")
+    );
+}
+
+function updateTimerDisplay() {
+    get("countdownTimer").textContent =
+        formatTime(timeRemaining);
+
+    if (timeRemaining <= 30) {
+        get("timerPanel").classList.add("warning");
+    } else {
+        get("timerPanel").classList.remove("warning");
+    }
+}
+
+function startTimer() {
+    if (missionStarted) return;
+
+    missionStarted = true;
+    timeRemaining = GAME_TIME;
+
+    get("timerPanel").classList.remove("hidden");
+
+    updateTimerDisplay();
+
+    timerInterval = setInterval(() => {
+        if (gameFailed || gameWon) return;
+
+        timeRemaining--;
+
+        updateTimerDisplay();
+
+        if (timeRemaining <= 0) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            failMission("TIME EXPIRED");
+        }
+    }, 1000);
+}
+
+function stopTimer() {
+    if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+    }
+}
+
+function getCompletionSeconds() {
+    return GAME_TIME - timeRemaining;
+}
+
+// ==========================================
+// FAILURE AND RESTART
+// ==========================================
+
+function failMission(message) {
+    if (gameFailed || gameWon) return;
+
+    gameFailed = true;
+    stopTimer();
+
+    memoryRunning = false;
+
+    get("failureMessage").textContent = message;
+    get("timerPanel").classList.add("hidden");
+
+    showScreen("failureScreen");
+}
+
+function resetGame() {
+    stopTimer();
+
+    currentPuzzle = 0;
+    currentLevel = 0;
+
+    timeRemaining = GAME_TIME;
+    missionStarted = false;
+    gameFailed = false;
+    gameWon = false;
+    memoryRunning = false;
+    scoreSubmitted = false;
+
+    get("puzzleAnswer").value = "";
+    get("passwordInput").value = "";
+    get("memoryAnswer").value = "";
+    get("finalAnswer").value = "";
+    get("playerName").value = "";
+
+    get("puzzleFeedback").textContent = "";
+    get("passwordFeedback").textContent = "";
+    get("gameMessage").textContent =
+        "Press start when you're ready.";
+    get("finalFeedback").textContent = "";
+    get("leaderboardFeedback").textContent = "";
+
+    get("wordDisplay").textContent = "READY?";
+    get("gameAnswerArea").classList.add("hidden");
+    get("startGameButton").classList.remove("hidden");
+
+    get("timerPanel").classList.add("hidden");
+    get("timerPanel").classList.remove("warning");
+
+    get("progressBar").style.width = "0%";
+    get("victoryMessage").classList.add("hidden");
+    get("scoreSubmission").classList.add("hidden");
+    get("endingLeaderboardButton").classList.add("hidden");
+
+    showScreen("introScreen");
+}
+
+// ==========================================
+// START MISSION
+// ==========================================
+
+get("startButton").addEventListener("click", () => {
+    resetGame();
+    startTimer();
+    showScreen("missionScreen");
+});
+
+get("enterPuzzleButton").addEventListener("click", () => {
+    displayPuzzle();
+    showScreen("puzzleScreen");
+});
+
+get("restartButton").addEventListener("click", resetGame);
+
+// ==========================================
+// PUZZLES
+// ==========================================
+
+function displayPuzzle() {
+    const puzzle = puzzles[currentPuzzle];
+
+    get("puzzleProgress").textContent =
+        `PUZZLE ${currentPuzzle + 1} OF ${puzzles.length}`;
+
+    get("puzzleTitle").textContent = puzzle.title;
+    get("puzzleQuestion").textContent = puzzle.question;
+
+    get("puzzleAnswer").value = "";
+    get("puzzleFeedback").textContent = "";
+
+    get("puzzleAnswer").focus();
+}
+
+get("submitPuzzleButton").addEventListener("click", checkPuzzle);
+
+get("puzzleAnswer").addEventListener("keydown", event => {
+    if (event.key === "Enter") checkPuzzle();
+});
+
+function checkPuzzle() {
+    if (gameFailed || gameWon) return;
+
+    const answer = normalise(get("puzzleAnswer").value);
+
+    if (!answer) {
+        get("puzzleFeedback").textContent =
+            "ERROR: ENTER AN ANSWER.";
+        return;
+    }
+
+    if (answer === puzzles[currentPuzzle].answer) {
+        currentPuzzle++;
+
+        if (currentPuzzle === puzzles.length) {
+            showPasswordScreen();
+        } else {
+            get("puzzleFeedback").textContent =
+                "ACCESS GRANTED. NEXT SECURITY LAYER UNLOCKED.";
+
+            setTimeout(() => {
+                if (gameFailed || gameWon) return;
+                displayPuzzle();
+            }, 900);
+        }
+    } else {
+        failMission("INCORRECT ANSWER. ALL PROGRESS ERASED.");
+    }
+}
+
+// ==========================================
+// PASSWORD
+// ==========================================
+
+function showPasswordScreen() {
+    get("revealedPassword").textContent = "OVERRIDE";
+    get("passwordInput").value = "";
+    get("passwordFeedback").textContent = "";
+
+    showScreen("passwordScreen");
+}
+
+get("unlockButton").addEventListener("click", checkPassword);
+
+get("passwordInput").addEventListener("keydown", event => {
+    if (event.key === "Enter") checkPassword();
+});
+
+function checkPassword() {
+    if (gameFailed || gameWon) return;
+
+    const answer = normalise(get("passwordInput").value);
+
+    if (answer === GAME_PASSWORD) {
+        currentLevel = 0;
+        showScreen("gameScreen");
+        prepareMemoryLevel();
+    } else {
+        failMission("WRONG PASSWORD. SECURITY RESET.");
+    }
+}
+
+// ==========================================
+// MEMORY GAME
+// ==========================================
+
+function prepareMemoryLevel() {
+    if (gameFailed || gameWon) return;
 
     const level = memoryLevels[currentLevel];
 
-    document.getElementById("gameLevel").textContent =
+    get("gameLevel").textContent =
         `LEVEL ${currentLevel + 1} OF ${memoryLevels.length}`;
 
-    message.textContent = "MEMORISE THE WORDS IN ORDER...";
-    wordDisplay.textContent = "GET READY";
+    get("wordDisplay").textContent = "READY?";
+    get("gameMessage").textContent =
+        "Memorise the words in the correct order.";
 
-    await wait(1200);
+    get("gameAnswerArea").classList.add("hidden");
+    get("startGameButton").classList.remove("hidden");
 
-    if (gameFailed) return;
+    get("memoryAnswer").value = "";
+}
+
+get("startGameButton").addEventListener("click", runMemoryLevel);
+
+async function runMemoryLevel() {
+    if (gameFailed || gameWon || memoryRunning) return;
+
+    memoryRunning = true;
+
+    const level = memoryLevels[currentLevel];
+
+    get("startGameButton").classList.add("hidden");
+    get("gameMessage").textContent = "MEMORISE NOW...";
 
     for (const word of level.words) {
-        wordDisplay.textContent = word;
+        if (gameFailed || gameWon) {
+            memoryRunning = false;
+            return;
+        }
+
+        get("wordDisplay").textContent = word;
 
         await wait(level.delay);
 
-        if (gameFailed) return;
+        if (gameFailed || gameWon) {
+            memoryRunning = false;
+            return;
+        }
 
-        wordDisplay.textContent = "••••••••";
-
-        await wait(180);
-
-        if (gameFailed) return;
+        get("wordDisplay").textContent = "████████";
+        await wait(250);
     }
 
-    wordDisplay.textContent = "TIME'S UP";
-    message.textContent =
-        "Type every word in the correct order, separated by spaces.";
+    if (gameFailed || gameWon) {
+        memoryRunning = false;
+        return;
+    }
 
-    answerArea.classList.remove("hidden");
-    document.getElementById("memoryAnswer").value = "";
-    document.getElementById("memoryAnswer").focus();
+    get("wordDisplay").textContent = "ENTER SEQUENCE";
+    get("gameMessage").textContent =
+        "Type every word in the exact order, separated by spaces.";
+
+    get("gameAnswerArea").classList.remove("hidden");
+    get("memoryAnswer").focus();
 
     memoryRunning = false;
 }
 
-document.getElementById("startGameButton").addEventListener("click", () => {
-    startMemoryLevel();
+get("submitMemoryButton").addEventListener("click", checkMemory);
+
+get("memoryAnswer").addEventListener("keydown", event => {
+    if (event.key === "Enter") checkMemory();
 });
 
-document.getElementById("submitMemoryButton").addEventListener("click", () => {
-    if (memoryRunning || gameFailed) return;
+function checkMemory() {
+    if (gameFailed || gameWon || memoryRunning) return;
 
-    const answer = normalise(
-        document.getElementById("memoryAnswer").value
-    ).toUpperCase();
+    const answer = normalise(get("memoryAnswer").value)
+        .split(/\s+/)
+        .filter(Boolean);
 
-    const correctAnswer = memoryLevels[currentLevel].words.join(" ");
+    const correct = memoryLevels[currentLevel].words
+        .map(word => word.toLowerCase());
 
-    if (answer !== correctAnswer) {
-        failMission({
-            element: "gameMessage",
-            text: "INCORRECT SEQUENCE. MISSION FAILED. RESTARTING..."
-        });
+    const isCorrect =
+        answer.length === correct.length &&
+        answer.every((word, index) => word === correct[index]);
+
+    if (!isCorrect) {
+        failMission("MEMORY PROTOCOL FAILED. START AGAIN.");
         return;
     }
-
-    document.getElementById("gameMessage").textContent =
-        "SEQUENCE ACCEPTED. LEVEL COMPLETE.";
-
-    document.getElementById("gameAnswerArea").classList.add("hidden");
 
     currentLevel++;
 
     if (currentLevel === memoryLevels.length) {
-        document.getElementById("wordDisplay").textContent =
-            "PROTOCOL COMPLETE";
+        showScreen("finalScreen");
+    } else {
+        get("gameMessage").textContent =
+            "CORRECT. NEXT LEVEL UNLOCKED.";
 
-        document.getElementById("gameMessage").textContent =
-            "ALL MEMORY LEVELS COMPLETED.";
+        get("memoryAnswer").value = "";
 
         setTimeout(() => {
-            if (!gameFailed) showFinalClue();
-        }, 1200);
-    } else {
-        document.getElementById("gameLevel").textContent =
-            `LEVEL ${currentLevel + 1} OF ${memoryLevels.length}`;
+            if (gameFailed || gameWon) return;
 
-        document.getElementById("wordDisplay").textContent =
-            "LEVEL COMPLETE";
-
-        const startButton = document.getElementById("startGameButton");
-
-        startButton.textContent = "START NEXT LEVEL";
-        startButton.disabled = false;
+            prepareMemoryLevel();
+        }, 1000);
     }
-});
-
-document.getElementById("memoryAnswer").addEventListener("keydown", event => {
-    if (event.key === "Enter") {
-        document.getElementById("submitMemoryButton").click();
-    }
-});
-
-// ------------------------------------------
-// FINAL SECURITY TEST
-// ------------------------------------------
-
-function showFinalClue() {
-    document.getElementById("finalQuestion").textContent =
-        "What word describes taking control of a computer system?";
-
-    document.getElementById("finalAnswer").value = "";
-    document.getElementById("finalFeedback").textContent = "";
-
-    showScreen("finalScreen");
 }
 
-document.getElementById("finalSubmitButton").addEventListener("click", () => {
-    if (gameFailed) return;
+// ==========================================
+// FINAL CLUE
+// ==========================================
 
-    const answer = normalise(
-        document.getElementById("finalAnswer").value
-    );
+get("finalSubmitButton").addEventListener("click", checkFinalAnswer);
 
-    if (answer === "takeover") {
-        document.getElementById("finalFeedback").textContent =
-            "FINAL SECURITY LAYER BYPASSED.";
+get("finalAnswer").addEventListener("keydown", event => {
+    if (event.key === "Enter") checkFinalAnswer();
+});
 
-        setTimeout(() => {
-            if (!gameFailed) startEnding();
-        }, 1000);
+function checkFinalAnswer() {
+    if (gameFailed || gameWon) return;
+
+    const answer = normalise(get("finalAnswer").value);
+
+    if (answer === FINAL_ANSWER) {
+        startEnding();
     } else {
-        failMission({
-            element: "finalFeedback",
-            text: "ACCESS DENIED. MISSION FAILED. RESTARTING..."
-        });
+        failMission("FINAL SECURITY TEST FAILED.");
     }
-});
+}
 
-document.getElementById("finalAnswer").addEventListener("keydown", event => {
-    if (event.key === "Enter") {
-        document.getElementById("finalSubmitButton").click();
-    }
-});
-
-// ------------------------------------------
+// ==========================================
 // CINEMATIC SYSTEM TAKEOVER
-// ------------------------------------------
+// ==========================================
 
 async function startEnding() {
-    if (gameFailed) return;
+    if (gameFailed || gameWon) return;
 
-    showScreen("endingScreen");
-
-    const title = document.getElementById("endingTitle");
-    const message = document.getElementById("endingMessage");
-    const bar = document.getElementById("progressBar");
-    const victory = document.getElementById("victoryMessage");
-
-    const stages = [
-        "CONNECTING TO MAINFRAME...",
-        "BYPASSING SECURITY PROTOCOLS...",
-        "OVERRIDING SYSTEM CONTROLS...",
-        "DISABLING LOCKDOWN...",
+    const messages = [
+        "BYPASSING SECURITY...",
+        "ACCESSING MAINFRAME...",
+        "DISABLING FIREWALL...",
+        "OVERRIDING SYSTEM...",
         "SYSTEM TAKEOVER COMPLETE."
     ];
 
-    title.textContent = "SYSTEM TAKEOVER";
-    victory.classList.add("hidden");
+    showScreen("endingScreen");
 
-    bar.style.transition = "none";
-    bar.style.width = "0%";
+    get("endingTitle").textContent = "SYSTEM TAKEOVER";
 
-    await wait(200);
+    for (let i = 0; i < messages.length; i++) {
+        if (gameFailed || gameWon) return;
 
-    bar.style.transition = "width 1.2s linear";
+        get("endingMessage").textContent = messages[i];
 
-    for (let i = 0; i < stages.length; i++) {
-        if (gameFailed) return;
+        get("progressBar").style.width =
+            `${((i + 1) / messages.length) * 100}%`;
 
-        message.textContent = stages[i];
-        bar.style.width = `${(i + 1) * 20}%`;
-
-        await wait(1200);
+        await wait(850);
     }
 
-    if (gameFailed) return;
+    if (gameFailed || gameWon) return;
 
-    title.textContent = "ACCESS GRANTED";
-    message.textContent = "YOU HAVE SUCCESSFULLY TAKEN CONTROL.";
+    // Stop the timer only once the entire game is completed.
+    stopTimer();
 
-    victory.classList.remove("hidden");
+    gameWon = true;
+
+    get("victoryMessage").classList.remove("hidden");
+    get("scoreSubmission").classList.remove("hidden");
+    get("endingLeaderboardButton").classList.remove("hidden");
+
+    get("completionTime").textContent =
+        formatTime(getCompletionSeconds());
 }
+
+// ==========================================
+// SUPABASE LEADERBOARD
+// ==========================================
+
+async function loadLeaderboard(targetId) {
+    const container = get(targetId);
+
+    container.textContent = "LOADING SCORES...";
+
+    if (!database) {
+        container.textContent =
+            "DATABASE NOT CONNECTED. CHECK YOUR SUPABASE SETTINGS.";
+        return;
+    }
+
+    try {
+        const { data, error } = await database
+            .from("leaderboard")
+            .select("player_name, completion_seconds, created_at")
+            .order("completion_seconds", { ascending: true })
+            .order("created_at", { ascending: true })
+            .limit(20);
+
+        if (error) throw error;
+
+        if (!data || data.length === 0) {
+            container.textContent = "NO OPERATIVES REGISTERED YET.";
+            return;
+        }
+
+        container.replaceChildren();
+
+        data.forEach((player, index) => {
+            const entry = document.createElement("div");
+            entry.className = "leaderboard-entry";
+
+            const rank = document.createElement("span");
+            const name = document.createElement("span");
+            const time = document.createElement("span");
+
+            rank.textContent = `${index + 1}.`;
+            name.textContent = player.player_name;
+            time.textContent = formatTime(player.completion_seconds);
+
+            entry.append(rank, name, time);
+            container.appendChild(entry);
+        });
+
+    } catch (error) {
+        console.error("Leaderboard error:", error);
+
+        container.textContent =
+            "COULD NOT LOAD SCORES. PLEASE TRY AGAIN.";
+    }
+}
+
+// ==========================================
+// SUBMIT SCORE
+// ==========================================
+
+get("saveScoreButton").addEventListener("click", submitScore);
+
+async function submitScore() {
+    if (!gameWon || scoreSubmitted) return;
+
+    const name = get("playerName").value.trim();
+
+    if (!name) {
+        get("leaderboardFeedback").textContent =
+            "ERROR: ENTER YOUR NAME FIRST.";
+        return;
+    }
+
+    if (name.length > 20) {
+        get("leaderboardFeedback").textContent =
+            "NAME MUST BE 20 CHARACTERS OR LESS.";
+        return;
+    }
+
+    if (!database) {
+        get("leaderboardFeedback").textContent =
+            "DATABASE NOT CONNECTED. CHECK YOUR SUPABASE DETAILS.";
+        return;
+    }
+
+    const completionSeconds = getCompletionSeconds();
+
+    if (completionSeconds < 1 || completionSeconds > GAME_TIME) {
+        get("leaderboardFeedback").textContent =
+            "INVALID COMPLETION TIME.";
+        return;
+    }
+
+    const button = get("saveScoreButton");
+
+    button.disabled = true;
+    button.textContent = "SUBMITTING...";
+
+    try {
+        const { error } = await database
+            .from("leaderboard")
+            .insert([{
+                player_name: name,
+                completion_seconds: completionSeconds
+            }]);
+
+        if (error) throw error;
+
+        scoreSubmitted = true;
+
+        get("leaderboardFeedback").textContent =
+            "SCORE SUCCESSFULLY ADDED TO THE GLOBAL LEADERBOARD!";
+
+        button.textContent = "SCORE SUBMITTED";
+
+        await loadLeaderboard("leaderboardList");
+
+    } catch (error) {
+        console.error("Score submission error:", error);
+
+        get("leaderboardFeedback").textContent =
+            "SUBMISSION FAILED. PLEASE TRY AGAIN.";
+
+        button.disabled = false;
+        button.textContent = "SUBMIT SCORE";
+    }
+}
+
+// ==========================================
+// LEADERBOARD NAVIGATION
+// ==========================================
+
+get("viewLeaderboardButton").addEventListener("click", async () => {
+    showScreen("leaderboardScreen");
+    await loadLeaderboard("leaderboardList");
+});
+
+get("endingLeaderboardButton").addEventListener("click", async () => {
+    showScreen("leaderboardScreen");
+    await loadLeaderboard("leaderboardList");
+});
+
+get("leaderboardBackButton").addEventListener("click", () => {
+    if (gameWon) {
+        showScreen("endingScreen");
+    } else {
+        showScreen("introScreen");
+    }
+});
+
+// ==========================================
+// INITIAL DISPLAY
+// ==========================================
+
+showScreen("introScreen");
