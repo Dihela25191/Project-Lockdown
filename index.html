@@ -8,25 +8,128 @@
 </head>
 <body>
 
+    <div class="scanlines"></div>
+
     <main class="terminal">
-        <p class="system">SYSTEM STATUS: ONLINE</p>
 
-        <h1>PROJECT: LOCKDOWN</h1>
+        <!-- LANDING SCREEN -->
+        <section id="introScreen" class="screen">
+            <p class="system">SYSTEM STATUS: ONLINE</p>
+            <h1>PROJECT: LOCKDOWN</h1>
+            <p class="subtitle">A secret has been hidden. Can you uncover it?</p>
 
-        <p class="subtitle">
-            A secret has been hidden. Can you uncover it?
-        </p>
+            <div class="panel">
+                <p>SECURE SYSTEM TERMINAL</p>
+                <p>ACCESS LEVEL: RESTRICTED</p>
+                <button id="startButton">INITIATE MISSION</button>
+            </div>
 
-        <div class="login-box">
-            <p>SECURE SYSTEM TERMINAL</p>
-            <p>ACCESS LEVEL: RESTRICTED</p>
-            <button id="startButton">INITIATE MISSION</button>
-        </div>
+            <p class="footer">UNAUTHORISED ACCESS PROHIBITED</p>
+        </section>
 
-        <p class="footer">UNAUTHORISED ACCESS PROHIBITED</p>
+        <!-- MISSION SCREEN -->
+        <section id="missionScreen" class="screen hidden">
+            <p class="system">MISSION INITIALISED</p>
+            <h1>YOU HAVE BEEN CHOSEN</h1>
+            <div class="panel">
+                <p>A mysterious system has been locked.</p>
+                <p>Three security puzzles protect its password.</p>
+                <p>Find the clues. Break the lockdown.</p>
+                <button id="enterPuzzleButton">ENTER PUZZLE ROOM</button>
+            </div>
+        </section>
+
+        <!-- PUZZLE SCREEN -->
+        <section id="puzzleScreen" class="screen hidden">
+            <p class="system">SECURITY SYSTEM: ACTIVE</p>
+            <h1>PUZZLE ROOM</h1>
+            <p class="subtitle">Complete all three challenges to reveal the password.</p>
+
+            <div class="panel">
+                <p id="puzzleProgress">PUZZLE 1 OF 3</p>
+                <h2 id="puzzleTitle">THE FIRST TEST</h2>
+                <p id="puzzleQuestion">Your first challenge will appear here.</p>
+
+                <input id="puzzleAnswer" type="text" placeholder="ENTER YOUR ANSWER"
+                    autocomplete="off">
+
+                <button id="submitPuzzleButton">SUBMIT ANSWER</button>
+                <p id="puzzleFeedback" aria-live="polite"></p>
+            </div>
+
+            <p class="footer">THINK CAREFULLY. EVERY CLUE MATTERS.</p>
+        </section>
+
+        <!-- PASSWORD SCREEN -->
+        <section id="passwordScreen" class="screen hidden">
+            <p class="system">THREE SECURITY LAYERS BYPASSED</p>
+            <h1>PASSWORD DISCOVERED</h1>
+
+            <div class="panel">
+                <p>The hidden password is:</p>
+                <h2 id="revealedPassword">????????</h2>
+                <p>Remember this password. You will need it.</p>
+
+                <input id="passwordInput" type="text"
+                    placeholder="ENTER PASSWORD" autocomplete="off">
+                <button id="unlockButton">UNLOCK SECRET GAME</button>
+                <p id="passwordFeedback" aria-live="polite"></p>
+            </div>
+        </section>
+
+        <!-- MEMORY GAME SCREEN -->
+        <section id="gameScreen" class="screen hidden">
+            <p class="system">SECRET GAME: UNLOCKED</p>
+            <h1>MEMORY PROTOCOL</h1>
+
+            <div class="panel">
+                <p id="gameLevel">LEVEL 1</p>
+                <p>Memorise the words before they disappear.</p>
+                <h2 id="wordDisplay">READY?</h2>
+                <p id="gameMessage" aria-live="polite">Press start when you're ready.</p>
+                <button id="startGameButton">START CHALLENGE</button>
+
+                <div id="gameAnswerArea" class="hidden">
+                    <input id="memoryAnswer" type="text"
+                        placeholder="TYPE THE WORDS IN ORDER"
+                        autocomplete="off">
+                    <button id="submitMemoryButton">SUBMIT</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- FINAL CLUE SCREEN -->
+        <section id="finalScreen" class="screen hidden">
+            <p class="system">MEMORY PROTOCOL COMPLETE</p>
+            <h1>FINAL SECURITY TEST</h1>
+
+            <div class="panel">
+                <p>One final clue stands between you and the system.</p>
+                <p id="finalQuestion">The final clue will appear here.</p>
+                <input id="finalAnswer" type="text"
+                    placeholder="ENTER FINAL ANSWER" autocomplete="off">
+                <button id="finalSubmitButton">VERIFY ANSWER</button>
+                <p id="finalFeedback" aria-live="polite"></p>
+            </div>
+        </section>
+
+        <!-- ENDING SCREEN -->
+        <section id="endingScreen" class="screen hidden">
+            <p class="system">SYSTEM OVERRIDE IN PROGRESS</p>
+            <h1 id="endingTitle">SYSTEM TAKEOVER</h1>
+            <div class="panel">
+                <p id="endingMessage">BYPASSING SECURITY...</p>
+                <div id="takeoverProgress">
+                    <div id="progressBar"></div>
+                </div>
+                <h2 id="victoryMessage" class="hidden">
+                    CONGRATULATIONS, YOU HAVE BEAT THE GAME
+                </h2>
+            </div>
+        </section>
+
     </main>
 
     <script src="script.js"></script>
 </body>
 </html>
-
