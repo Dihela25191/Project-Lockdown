@@ -4,86 +4,154 @@
     box-sizing: border-box;
 }
 
+:root {
+    --green: #00ff66;
+    --dark-green: #087d3a;
+    --background: #030705;
+    --panel: rgba(0, 20, 10, 0.9);
+}
+
 body {
-    background: #050807;
-    color: #00ff66;
-    font-family: 'Courier New', monospace;
     min-height: 100vh;
+    background: var(--background);
+    color: var(--green);
+    font-family: "Courier New", monospace;
     display: flex;
     justify-content: center;
     align-items: center;
-    overflow: hidden;
+    padding: 25px;
+    overflow-x: hidden;
 }
 
-body::before {
-    content: "";
+.scanlines {
     position: fixed;
     inset: 0;
+    pointer-events: none;
+    z-index: 5;
     background: repeating-linear-gradient(
         transparent 0px,
         transparent 3px,
-        rgba(0, 255, 80, 0.025) 4px
+        rgba(0, 255, 80, 0.035) 4px
     );
-    pointer-events: none;
 }
 
 .terminal {
-    width: 90%;
-    max-width: 850px;
+    width: 100%;
+    max-width: 900px;
+    position: relative;
+    z-index: 1;
+}
+
+.screen {
+    width: 100%;
     text-align: center;
-    padding: 40px;
-    border: 1px solid #087d3a;
-    background: rgba(0, 20, 10, 0.85);
+    padding: 45px 35px;
+    border: 1px solid var(--dark-green);
+    background: var(--panel);
     box-shadow: 0 0 35px rgba(0, 255, 80, 0.12);
+    animation: appear 0.5s ease;
+}
+
+.hidden {
+    display: none !important;
 }
 
 .system {
+    color: var(--green);
     font-size: 13px;
-    letter-spacing: 3px;
+    letter-spacing: 4px;
     margin-bottom: 35px;
-    color: #00ff66;
 }
 
 h1 {
     font-size: clamp(30px, 6vw, 58px);
-    letter-spacing: 5px;
-    text-shadow: 0 0 18px #00ff66;
-    margin-bottom: 20px;
+    letter-spacing: 4px;
+    text-shadow: 0 0 18px var(--green);
+    margin-bottom: 22px;
+}
+
+h2 {
+    font-size: clamp(20px, 4vw, 30px);
+    margin: 22px 0;
+    overflow-wrap: anywhere;
 }
 
 .subtitle {
     color: #91b99d;
-    margin-bottom: 50px;
+    margin-bottom: 45px;
+    line-height: 1.7;
 }
 
-.login-box {
+.panel {
     border: 1px solid #176c3b;
     padding: 35px 20px;
-    line-height: 2.5;
+    line-height: 2;
+    background: rgba(0, 10, 5, 0.65);
 }
 
-.login-box p {
-    font-size: 13px;
-    letter-spacing: 2px;
+.panel p {
+    margin: 10px 0;
+    color: #b1d8bc;
 }
 
 button {
-    margin-top: 25px;
-    padding: 15px 35px;
+    display: inline-block;
+    margin: 22px 8px 5px;
+    padding: 15px 28px;
     background: transparent;
-    color: #00ff66;
-    border: 1px solid #00ff66;
+    color: var(--green);
+    border: 1px solid var(--green);
     font-family: inherit;
-    font-size: 15px;
+    font-size: 14px;
     letter-spacing: 2px;
     cursor: pointer;
-    transition: 0.3s;
+    transition: 0.25s;
 }
 
 button:hover {
-    background: #00ff66;
+    background: var(--green);
     color: #001a09;
-    box-shadow: 0 0 25px #00ff66;
+    box-shadow: 0 0 25px var(--green);
+}
+
+button:focus-visible,
+input:focus-visible {
+    outline: 2px solid white;
+    outline-offset: 4px;
+}
+
+input {
+    display: block;
+    width: 100%;
+    max-width: 420px;
+    margin: 22px auto 5px;
+    padding: 15px;
+    background: #020a05;
+    border: 1px solid #176c3b;
+    color: var(--green);
+    font-family: inherit;
+    font-size: 16px;
+    text-align: center;
+    outline: none;
+}
+
+input:focus {
+    border-color: var(--green);
+    box-shadow: 0 0 12px rgba(0, 255, 80, 0.2);
+}
+
+input::placeholder {
+    color: #52745c;
+    letter-spacing: 1px;
+}
+
+#puzzleFeedback,
+#passwordFeedback,
+#gameMessage,
+#finalFeedback {
+    min-height: 28px;
+    color: var(--green);
+    margin-top: 15px;
 }
 
 .footer {
@@ -93,12 +161,69 @@ button:hover {
     letter-spacing: 2px;
 }
 
+#wordDisplay {
+    min-height: 60px;
+    color: white;
+    text-shadow: 0 0 15px var(--green);
+    letter-spacing: 3px;
+}
+
+#takeoverProgress {
+    width: 100%;
+    max-width: 500px;
+    height: 16px;
+    margin: 30px auto;
+    border: 1px solid var(--green);
+    padding: 3px;
+}
+
+#progressBar {
+    width: 0%;
+    height: 100%;
+    background: var(--green);
+    box-shadow: 0 0 12px var(--green);
+}
+
+#victoryMessage {
+    line-height: 1.5;
+    text-shadow: 0 0 20px var(--green);
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
 @media (max-width: 600px) {
-    .terminal {
-        padding: 25px 15px;
+    body {
+        padding: 12px;
+    }
+
+    .screen {
+        padding: 30px 15px;
+    }
+
+    .system {
+        font-size: 11px;
+        letter-spacing: 2px;
     }
 
     h1 {
         letter-spacing: 2px;
+    }
+
+    .panel {
+        padding: 25px 12px;
+    }
+
+    button {
+        width: 100%;
+        margin: 12px 0;
     }
 }
