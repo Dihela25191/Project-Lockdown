@@ -227,15 +227,15 @@ document.getElementById("passwordInput").addEventListener("keydown", event => {
 const memoryLevels = [
     {
         words: ["ORBIT", "SHADOW", "CIPHER"],
-        delay: 1000
+        delay: 1050
     },
     {
         words: ["VECTOR", "PHANTOM", "SIGNAL", "MATRIX"],
-        delay: 650
+        delay: 700
     },
     {
         words: ["QUANTUM", "FRACTURE", "NEBULA", "ENCRYPT", "OVERRIDE"],
-        delay: 400
+        delay: 500
     }
 ];
 
