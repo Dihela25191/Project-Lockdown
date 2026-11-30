@@ -1,1 +1,104 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
 
+body {
+    background: #050807;
+    color: #00ff66;
+    font-family: 'Courier New', monospace;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+        transparent 0px,
+        transparent 3px,
+        rgba(0, 255, 80, 0.025) 4px
+    );
+    pointer-events: none;
+}
+
+.terminal {
+    width: 90%;
+    max-width: 850px;
+    text-align: center;
+    padding: 40px;
+    border: 1px solid #087d3a;
+    background: rgba(0, 20, 10, 0.85);
+    box-shadow: 0 0 35px rgba(0, 255, 80, 0.12);
+}
+
+.system {
+    font-size: 13px;
+    letter-spacing: 3px;
+    margin-bottom: 35px;
+    color: #00ff66;
+}
+
+h1 {
+    font-size: clamp(30px, 6vw, 58px);
+    letter-spacing: 5px;
+    text-shadow: 0 0 18px #00ff66;
+    margin-bottom: 20px;
+}
+
+.subtitle {
+    color: #91b99d;
+    margin-bottom: 50px;
+}
+
+.login-box {
+    border: 1px solid #176c3b;
+    padding: 35px 20px;
+    line-height: 2.5;
+}
+
+.login-box p {
+    font-size: 13px;
+    letter-spacing: 2px;
+}
+
+button {
+    margin-top: 25px;
+    padding: 15px 35px;
+    background: transparent;
+    color: #00ff66;
+    border: 1px solid #00ff66;
+    font-family: inherit;
+    font-size: 15px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    background: #00ff66;
+    color: #001a09;
+    box-shadow: 0 0 25px #00ff66;
+}
+
+.footer {
+    margin-top: 35px;
+    font-size: 11px;
+    color: #477458;
+    letter-spacing: 2px;
+}
+
+@media (max-width: 600px) {
+    .terminal {
+        padding: 25px 15px;
+    }
+
+    h1 {
+        letter-spacing: 2px;
+    }
+}
