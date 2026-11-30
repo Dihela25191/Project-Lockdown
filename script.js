@@ -1,26 +1,40 @@
-
 // ==========================================
 // PROJECT: LOCKDOWN
 // COMPLETE GAME SCRIPT
 // ==========================================
 
 // 1. SUPABASE CONNECTION
-// Replace these two values with your own details.
+// Paste your own Project URL and Publishable key below.
+// Do NOT use your database password or secret/service_role key.
 
 const SUPABASE_URL = "https://oelegtonlhlwpqaekzww.supabase.co";
 const SUPABASE_KEY = "sb_publishable_sZWq1GRBW1co2WOyEhAXLA_UwE-2s4O";
 
 let database = null;
+let databaseProblem = "";
 
-if (
-    window.supabase &&
-    SUPABASE_URL.startsWith("https://") &&
-    SUPABASE_KEY !== "sb_publishable_sZWq1GRBW1co2WOyEhAXLA_UwE-2s4O"
+if (!window.supabase) {
+    databaseProblem = "SUPABASE LIBRARY DID NOT LOAD. CHECK YOUR INTERNET CONNECTION.";
+} else if (
+    !SUPABASE_URL.startsWith("https://") ||
+    SUPABASE_URL === "https://oelegtonlhlwpqaekzww.supabase.co"
 ) {
-    database = window.supabase.createClient(
-        SUPABASE_URL,
-        SUPABASE_KEY
-    );
+    databaseProblem = "PROJECT URL IS MISSING OR INCORRECT.";
+} else if (
+    !SUPABASE_KEY ||
+    SUPABASE_KEY === "sb_publishable_sZWq1GRBW1co2WOyEhAXLA_UwE-2s4O"
+) {
+    databaseProblem = "PUBLISHABLE KEY IS MISSING.";
+} else {
+    try {
+        database = window.supabase.createClient(
+            SUPABASE_URL.trim(),
+            SUPABASE_KEY.trim()
+        );
+    } catch (error) {
+        databaseProblem = "COULD NOT START SUPABASE. CHECK YOUR DETAILS.";
+        console.error(error);
+    }
 }
 
 // ==========================================
@@ -44,6 +58,21 @@ const puzzles = [
         title: "THE THIRD TEST",
         question: "The more you take away from me, the bigger I become. What am I?",
         answer: "hole"
+    },
+    {
+        title: "THE FOURTH TEST",
+        question: "I have a face and two hands, but no arms or legs. What am I?",
+        answer: "clock"
+    },
+    {
+        title: "THE FIFTH TEST",
+        question: "The more of me there is, the less you see. What am I?",
+        answer: "darkness"
+    },
+    {
+        title: "THE FINAL RIDDLE",
+        question: "I can be cracked, made, told and played. What am I?",
+        answer: "joke"
     }
 ];
 
@@ -54,16 +83,16 @@ const memoryLevels = [
     },
     {
         words: ["VECTOR", "PHANTOM", "SIGNAL", "MATRIX"],
-        delay: 800
+        delay: 750
     },
     {
-        words: ["HACKER", "ACCOUNT", "CHIP", "CRYPTO", "OVERRIDE"],
-        delay: 750
+        words: ["QUANTUM", "FRACTURE", "NEBULA", "ENCRYPT", "OVERRIDE"],
+        delay: 850
     }
 ];
 
-const FINAL_ANSWER = "takeover";
 const GAME_PASSWORD = "override";
+const FINAL_ANSWER = "takeover";
 
 // ==========================================
 // GAME STATE
@@ -71,7 +100,6 @@ const GAME_PASSWORD = "override";
 
 let currentPuzzle = 0;
 let currentLevel = 0;
-
 let timeRemaining = GAME_TIME;
 let timerInterval = null;
 let missionStarted = false;
@@ -81,7 +109,7 @@ let memoryRunning = false;
 let scoreSubmitted = false;
 
 // ==========================================
-// ELEMENT SHORTCUT
+// HELPER FUNCTIONS
 // ==========================================
 
 const get = id => document.getElementById(id);
@@ -104,14 +132,8 @@ function normalise(value) {
 }
 
 function wait(milliseconds) {
-    return new Promise(resolve => {
-        setTimeout(resolve, milliseconds);
-    });
+    return new Promise(resolve => setTimeout(resolve, milliseconds));
 }
-
-// ==========================================
-// TIMER
-// ==========================================
 
 function formatTime(seconds) {
     const minutes = Math.floor(seconds / 60);
@@ -124,9 +146,12 @@ function formatTime(seconds) {
     );
 }
 
+// ==========================================
+// COUNTDOWN TIMER
+// ==========================================
+
 function updateTimerDisplay() {
-    get("countdownTimer").textContent =
-        formatTime(timeRemaining);
+    get("countdownTimer").textContent = formatTime(timeRemaining);
 
     if (timeRemaining <= 30) {
         get("timerPanel").classList.add("warning");
@@ -142,19 +167,16 @@ function startTimer() {
     timeRemaining = GAME_TIME;
 
     get("timerPanel").classList.remove("hidden");
-
     updateTimerDisplay();
 
     timerInterval = setInterval(() => {
         if (gameFailed || gameWon) return;
 
         timeRemaining--;
-
         updateTimerDisplay();
 
         if (timeRemaining <= 0) {
-            clearInterval(timerInterval);
-            timerInterval = null;
+            stopTimer();
             failMission("TIME EXPIRED");
         }
     }, 1000);
@@ -179,9 +201,9 @@ function failMission(message) {
     if (gameFailed || gameWon) return;
 
     gameFailed = true;
-    stopTimer();
-
     memoryRunning = false;
+
+    stopTimer();
 
     get("failureMessage").textContent = message;
     get("timerPanel").classList.add("hidden");
@@ -194,8 +216,8 @@ function resetGame() {
 
     currentPuzzle = 0;
     currentLevel = 0;
-
     timeRemaining = GAME_TIME;
+
     missionStarted = false;
     gameFailed = false;
     gameWon = false;
@@ -210,8 +232,7 @@ function resetGame() {
 
     get("puzzleFeedback").textContent = "";
     get("passwordFeedback").textContent = "";
-    get("gameMessage").textContent =
-        "Press start when you're ready.";
+    get("gameMessage").textContent = "Press start when you're ready.";
     get("finalFeedback").textContent = "";
     get("leaderboardFeedback").textContent = "";
 
@@ -226,6 +247,9 @@ function resetGame() {
     get("victoryMessage").classList.add("hidden");
     get("scoreSubmission").classList.add("hidden");
     get("endingLeaderboardButton").classList.add("hidden");
+
+    get("saveScoreButton").disabled = false;
+    get("saveScoreButton").textContent = "SUBMIT SCORE";
 
     showScreen("introScreen");
 }
@@ -248,7 +272,7 @@ get("enterPuzzleButton").addEventListener("click", () => {
 get("restartButton").addEventListener("click", resetGame);
 
 // ==========================================
-// PUZZLES
+// SIX RIDDLES
 // ==========================================
 
 function displayPuzzle() {
@@ -262,7 +286,6 @@ function displayPuzzle() {
 
     get("puzzleAnswer").value = "";
     get("puzzleFeedback").textContent = "";
-
     get("puzzleAnswer").focus();
 }
 
@@ -278,8 +301,7 @@ function checkPuzzle() {
     const answer = normalise(get("puzzleAnswer").value);
 
     if (!answer) {
-        get("puzzleFeedback").textContent =
-            "ERROR: ENTER AN ANSWER.";
+        get("puzzleFeedback").textContent = "ERROR: ENTER AN ANSWER.";
         return;
     }
 
@@ -293,8 +315,7 @@ function checkPuzzle() {
                 "ACCESS GRANTED. NEXT SECURITY LAYER UNLOCKED.";
 
             setTimeout(() => {
-                if (gameFailed || gameWon) return;
-                displayPuzzle();
+                if (!gameFailed && !gameWon) displayPuzzle();
             }, 900);
         }
     } else {
@@ -341,8 +362,6 @@ function checkPassword() {
 function prepareMemoryLevel() {
     if (gameFailed || gameWon) return;
 
-    const level = memoryLevels[currentLevel];
-
     get("gameLevel").textContent =
         `LEVEL ${currentLevel + 1} OF ${memoryLevels.length}`;
 
@@ -352,7 +371,6 @@ function prepareMemoryLevel() {
 
     get("gameAnswerArea").classList.add("hidden");
     get("startGameButton").classList.remove("hidden");
-
     get("memoryAnswer").value = "";
 }
 
@@ -375,7 +393,6 @@ async function runMemoryLevel() {
         }
 
         get("wordDisplay").textContent = word;
-
         await wait(level.delay);
 
         if (gameFailed || gameWon) {
@@ -438,9 +455,7 @@ function checkMemory() {
         get("memoryAnswer").value = "";
 
         setTimeout(() => {
-            if (gameFailed || gameWon) return;
-
-            prepareMemoryLevel();
+            if (!gameFailed && !gameWon) prepareMemoryLevel();
         }, 1000);
     }
 }
@@ -483,14 +498,12 @@ async function startEnding() {
     ];
 
     showScreen("endingScreen");
-
     get("endingTitle").textContent = "SYSTEM TAKEOVER";
 
     for (let i = 0; i < messages.length; i++) {
         if (gameFailed || gameWon) return;
 
         get("endingMessage").textContent = messages[i];
-
         get("progressBar").style.width =
             `${((i + 1) / messages.length) * 100}%`;
 
@@ -499,9 +512,7 @@ async function startEnding() {
 
     if (gameFailed || gameWon) return;
 
-    // Stop the timer only once the entire game is completed.
     stopTimer();
-
     gameWon = true;
 
     get("victoryMessage").classList.remove("hidden");
@@ -513,7 +524,7 @@ async function startEnding() {
 }
 
 // ==========================================
-// SUPABASE LEADERBOARD
+// LEADERBOARD CONNECTION
 // ==========================================
 
 async function loadLeaderboard(targetId) {
@@ -522,8 +533,8 @@ async function loadLeaderboard(targetId) {
     container.textContent = "LOADING SCORES...";
 
     if (!database) {
-        container.textContent =
-            "DATABASE NOT CONNECTED. CHECK YOUR SUPABASE SETTINGS.";
+        container.textContent = databaseProblem ||
+            "DATABASE NOT CONNECTED. CHECK YOUR SUPABASE DETAILS.";
         return;
     }
 
@@ -562,9 +573,8 @@ async function loadLeaderboard(targetId) {
 
     } catch (error) {
         console.error("Leaderboard error:", error);
-
         container.textContent =
-            "COULD NOT LOAD SCORES. PLEASE TRY AGAIN.";
+            "COULD NOT LOAD SCORES. CHECK YOUR SUPABASE TABLE AND POLICIES.";
     }
 }
 
@@ -593,7 +603,7 @@ async function submitScore() {
 
     if (!database) {
         get("leaderboardFeedback").textContent =
-            "DATABASE NOT CONNECTED. CHECK YOUR SUPABASE DETAILS.";
+            databaseProblem || "DATABASE NOT CONNECTED.";
         return;
     }
 
@@ -633,7 +643,7 @@ async function submitScore() {
         console.error("Score submission error:", error);
 
         get("leaderboardFeedback").textContent =
-            "SUBMISSION FAILED. PLEASE TRY AGAIN.";
+            "SUBMISSION FAILED. CHECK THE BROWSER CONSOLE FOR DETAILS.";
 
         button.disabled = false;
         button.textContent = "SUBMIT SCORE";
@@ -663,7 +673,7 @@ get("leaderboardBackButton").addEventListener("click", () => {
 });
 
 // ==========================================
-// INITIAL DISPLAY
+// INITIAL SCREEN
 // ==========================================
 
 showScreen("introScreen");
