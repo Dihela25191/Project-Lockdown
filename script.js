@@ -54,11 +54,11 @@ const memoryLevels = [
     },
     {
         words: ["VECTOR", "PHANTOM", "SIGNAL", "MATRIX"],
-        delay: 750
+        delay: 800
     },
     {
-        words: ["QUANTUM", "FRACTURE", "NEBULA", "ENCRYPT", "OVERRIDE"],
-        delay: 600
+        words: ["HACKER", "ACCOUNT", "CHIP", "CRYPTO", "OVERRIDE"],
+        delay: 750
     }
 ];
 
